@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Deus Me Pague</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%229%22%20rx%3D%2217%22%20ry%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%23e8b931%22%20stroke-width%3D%224%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2238%22%20r%3D%2222%22%20fill%3D%22%23f2c94c%22%20stroke%3D%22%23b8891a%22%20stroke-width%3D%224%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2248%22%20font-size%3D%2228%22%20font-family%3D%22Arial%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%20fill%3D%22%238a6412%22%3E%24%3C%2Ftext%3E%3C%2Fsvg%3E">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f2ee;color:#1f2328;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.box{max-width:420px;margin:24px 16px;padding:24px;background:#fff;border:1px solid #e3e0da;border-radius:12px;text-align:center}
+h1{font:600 20px Georgia,serif;margin:0 0 8px}p{margin:0;color:#6b6f76}
+</style>
+</head>
+<body>
+<div class="box" id="msg"><h1>Deus Me Pague</h1><p></p></div>
+<script id="dados" type="application/json">{"iv":"","dados":""}</script>
+<script>
+window.addEventListener("hashchange", function () { location.reload(); });
+(async function () {
+  function erro(t, d) { document.getElementById("msg").innerHTML = "<h1>" + t + "</h1><p>" + d + "</p>"; }
+  try {
+    var m = /[#&]k=([A-Za-z0-9_-]+)/.exec(location.hash);
+    if (!m) return erro("Link incompleto", "Abra o link exatamente como você recebeu, inteiro.");
+    if (!window.crypto || !crypto.subtle) return erro("Navegador não suportado", "Abra o link no Chrome, Edge ou Safari atualizado.");
+    function bytes(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+    var c = JSON.parse(document.getElementById("dados").textContent);
+    var chave = await crypto.subtle.importKey("raw", bytes(m[1]), "AES-GCM", false, ["decrypt"]);
+    var claro = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(c.iv) }, chave, bytes(c.dados));
+    var html = new TextDecoder().decode(claro);
+    var doc = new DOMParser().parseFromString(html, "text/html");
+    document.replaceChild(document.adoptNode(doc.documentElement), document.documentElement);
+    window.addEventListener("beforeprint", function () { document.querySelectorAll("details").forEach(function (d) { d.open = true; }); });
+  } catch (e) {
+    erro("Link inválido ou desatualizado", "Peça um link novo ao escritório.");
+  }
+})();
+</script>
+</body>
+</html>
